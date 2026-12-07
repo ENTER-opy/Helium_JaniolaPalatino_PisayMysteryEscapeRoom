@@ -1,3 +1,4 @@
+
 from cipher_puzzle import CipherPuzzle
 from logic_puzzle import LogicPuzzle
 from code_vault import CodeVault
