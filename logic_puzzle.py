@@ -4,7 +4,8 @@ class LogicPuzzle(EscapePuzzle):
 
     def displaypuzzle(self):
         encrypted = (self.__answer * 3)+12
-        input(f"===== LOGIC CONSOLE =====\n\nA security code is multiplied by 3,\nthen increased by 12.\nThe result is {encrypted}.\n\nWhat is the original security code?")
+        user_answer = input(f"===== LOGIC CONSOLE =====\n\nA security code is multiplied by 3,\nthen increased by 12.\nThe result is {encrypted}.\n\nWhat is the original security code?")
+        self.check_answer(user_answer)
 
     def check_answer(self, user_answer):
         try:
@@ -18,6 +19,7 @@ class LogicPuzzle(EscapePuzzle):
                 self.record_attempt
         except ValueError:
             print("Please input a valid number")
+            displaypuzzle()
         except TypeError:
             print("Please input a real integer")
-
+            displaypuzzle()

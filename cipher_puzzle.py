@@ -22,14 +22,19 @@ class CipherPuzzle(EscapePuzzle):
         self.check_answer(user_answer)
     
     def check_answer(self, user_answer):
-        if self.getstatus == True:
-            transkey = str.maketrans("", "", " ")
-            new_text = user_answer.translate(transkey)
-            new_text = new_text.upper()
-
-        if new_text == self.__answer:
-            self.mark_solved
-        else:
-            self.record_attempt
-
-
+        try:
+            if self.getstatus == True:
+                transkey = str.maketrans("", "", " ")
+                new_text = user_answer.translate(transkey)
+                new_text = new_text.upper()
+        
+            if new_text == self.__answer:
+                self.mark_solved()
+            else:
+                self.record_attempt()
+        except ValueError:
+            print("Please input a valid number")
+            displaypuzzle()
+        except TypeError:
+            print("Please input a real integer")
+            displaypuzzle()
