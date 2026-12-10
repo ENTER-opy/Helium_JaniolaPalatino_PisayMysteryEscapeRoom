@@ -18,7 +18,7 @@ escape_puzzles = [
 
 def get_current_puzzle():
     for puzzle in escape_puzzles:
-        if not puzzle.get_status() and not puzzle.is_locked_out():
+        if not puzzle.get_status():
             return puzzle
 
     return None
@@ -41,22 +41,42 @@ def run_puzzle(puzzle):
 
     user_answer = input("\nEnter your answer: ")
 
-    return puzzle.check_answer(user_answer)
+    result = puzzle.check_answer(user_answer)
+
+    if not result:
+        attempts = puzzle.get_attempts()
+        remaining = 3 - attempts
+
+        print(f"Incorrect attempts: {attempts}/3")
+        print(f"Attempts remaining: {remaining}")
+
+        if puzzle.is_locked_out():
+            print("SECURITY WARNING: This puzzle is now permanently locked!")
+
+    return result
 
 
 def view_progress():
     print("\n===== GAME PROGRESS =====")
 
     solved_count = 0
+    blocked = False
 
     for puzzle in escape_puzzles:
         if puzzle.get_status():
-            status = "Solved"
+            status = "SOLVED"
             solved_count += 1
+
+        elif blocked:
+            status = "LOCKED"
+
         elif puzzle.is_locked_out():
-            status = "Locked"
+            status = "SECURITY LOCKED"
+            blocked = True
+
         else:
-            status = "Unsolved"
+            status = "AVAILABLE"
+            blocked = True
 
         print(f"{puzzle.puzzle_name}: {status}")
 
@@ -69,17 +89,45 @@ def view_progress():
 def view_attempts():
     print("\n===== PUZZLE ATTEMPTS =====")
 
+    total_attempts = 0
+
     for puzzle in escape_puzzles:
-        print(f"{puzzle.puzzle_name}: {puzzle.get_attempts()} attempt(s)")
+        attempts = puzzle.get_attempts()
+        total_attempts += attempts
+
+        print(f"{puzzle.puzzle_name}: {attempts} attempt(s)")
+
+    print(f"Total incorrect attempts: {total_attempts}")
 
 
 def solve_current_puzzle():
     puzzle = get_current_puzzle()
 
     if puzzle is None:
-        print("\nAll puzzles have been solved or are locked.")
+        print("\n====================================")
+        print("       ESCAPE SUCCESSFUL!")
+        print("You have unlocked the laboratory!")
+        print("====================================")
+        return True
+
+    if puzzle.is_locked_out():
+        print("\nSECURITY WARNING: This puzzle is locked.")
+        print("You cannot continue to the next puzzle.")
         return False
 
     print(f"\nCurrent puzzle: {puzzle.puzzle_name}")
 
-    return run_puzzle(puzzle)
+    result = run_puzzle(puzzle)
+
+    if result:
+        next_puzzle = get_current_puzzle()
+
+        if next_puzzle is None:
+            print("\n====================================")
+            print("       ESCAPE SUCCESSFUL!")
+            print("You have unlocked the laboratory!")
+            print("====================================")
+        else:
+            print(f"\nNext puzzle is now available: {next_puzzle.puzzle_name}")
+
+    return result
