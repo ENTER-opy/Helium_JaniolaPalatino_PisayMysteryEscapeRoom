@@ -18,8 +18,13 @@ escape_puzzles = [
 
 def get_current_puzzle():
     for puzzle in escape_puzzles:
-        if not puzzle.get_status() and not puzzle.is_locked_out():
-            return puzzle
+        if puzzle.get_status():
+            continue
+
+        if puzzle.is_locked_out():
+            return None
+
+        return puzzle
 
     return None
 
@@ -48,15 +53,23 @@ def view_progress():
     print("\n===== GAME PROGRESS =====")
 
     solved_count = 0
+    blocked = False
 
     for puzzle in escape_puzzles:
         if puzzle.get_status():
-            status = "Solved"
+            status = "SOLVED"
             solved_count += 1
+
+        elif blocked:
+            status = "LOCKED"
+
         elif puzzle.is_locked_out():
-            status = "Locked"
+            status = "SECURITY LOCKED"
+            blocked = True
+
         else:
-            status = "Unsolved"
+            status = "AVAILABLE"
+            blocked = True
 
         print(f"{puzzle.puzzle_name}: {status}")
 
@@ -69,8 +82,15 @@ def view_progress():
 def view_attempts():
     print("\n===== PUZZLE ATTEMPTS =====")
 
+    total_attempts = 0
+
     for puzzle in escape_puzzles:
-        print(f"{puzzle.puzzle_name}: {puzzle.get_attempts()} attempt(s)")
+        attempts = puzzle.get_attempts()
+        total_attempts += attempts
+
+        print(f"{puzzle.puzzle_name}: {attempts} attempt(s)")
+
+    print(f"Total incorrect attempts: {total_attempts}")
 
 
 def solve_current_puzzle():
